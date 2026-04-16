@@ -1,0 +1,14 @@
+# hambot-perception-server requirements
+# Overhead PC only — do not install on Raspberry Pi
+#
+# Versions tested on Windows 11 with Python 3.13
+# Fine-tune versions as needed after live testing
+
+# Core vision
+numpy>=1.26
+opencv-contrib-python>=4.8       # includes ArUco module (use contrib, not base opencv-python)
+
+# Intel RealSense SDK Python bindings
+# Requires Intel RealSense SDK 2.x installed separately:
+# https://github.com/IntelRealSense/librealsense/releases
+pyrealsense2>=2.55
