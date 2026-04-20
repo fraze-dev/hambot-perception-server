@@ -18,16 +18,16 @@
   "hambot_green": {
     "lower": [
       78,
-      21,
-      61
+      74,
+      37
     ],
     "upper": [
-      106,
-      133,
-      169
+      91,
+      200,
+      90
     ],
-    "min_area": 801,
-    "max_area": 1069,
+    "min_area": 100,
+    "max_area": 2000,
     "min_circularity": 0.0,
     "max_height_above_floor_cm": 30.0
   }

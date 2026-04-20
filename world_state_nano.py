@@ -66,7 +66,7 @@ HSV_CONF_THRESHOLD   = 0.30
 
 # Max frames since last ArUco detection before HSV fallback is disabled.
 # Beyond this age, robot is marked 'lost' — we won't guess identity from HSV.
-MAX_HSV_AGE          = 10
+MAX_HSV_AGE          = 1000
 
 # Heading age above this (frames) -> warn robot heading is stale
 HEADING_STALE_FRAMES = 10
@@ -347,7 +347,7 @@ class WorldStateNano:
         tracker.heading_age += 1
 
         # ── Option 3: only use HSV if ArUco was seen recently ─────────────────
-        if tracker.heading_age < MAX_HSV_AGE and hsv_blobs:
+        if hsv_blobs: #tracker.heading_age < MAX_HSV_AGE and hsv_blobs:
             blob = self._nearest_blob(tracker.last_x, tracker.last_y, hsv_blobs)
 
             if blob is not None and blob['confidence'] >= self.hsv_conf_threshold:
