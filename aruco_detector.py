@@ -150,7 +150,7 @@ class ArucoDetector:
 
     # ── Main detection method ─────────────────────────────────────────────────
 
-    def detect(self, frame_data: dict) -> list[dict]:
+    def detect(self, frame_data: dict) -> list:
         """
         Detect all ArUco markers in a frame.
 
@@ -167,7 +167,7 @@ class ArucoDetector:
                                          0° = +X direction (right)
                                          90° = +Y direction (forward)
                                          Increases counter-clockwise.
-                'position_world': (float, float, float) | None
+                'position_world': (float, float, float)
                                          (x_cm, y_cm, z_cm) in world frame
                 'depth_value':   int   — raw depth at marker center
                 'confidence':    float — 0.0–1.0, how reliable this detection is
@@ -374,7 +374,7 @@ class ArucoDetector:
     def draw_detections(
         self,
         image: np.ndarray,
-        detections: list[dict],
+        detections: list,
         draw_heading: bool = True,
         draw_axes: bool = False,
     ) -> np.ndarray:

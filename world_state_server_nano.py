@@ -133,7 +133,7 @@ class WorldStateServerNano:
         self,
         host:             str             = DEFAULT_HOST,
         port:             int             = DEFAULT_PORT,
-        marker_ids:       list[int]       = None,
+        marker_ids:       list       = None,
         goal_position:    Optional[tuple] = None,
         show_display:     bool            = True,
         camera_height_cm: float           = 220.0,
@@ -152,7 +152,7 @@ class WorldStateServerNano:
         )
 
         # ── Connected clients — protected by lock ─────────────────────────────
-        self._clients:      list[_ClientConnection] = []
+        self._clients:      list = []
         self._clients_lock: threading.Lock          = threading.Lock()
 
         # ── Server running flag ───────────────────────────────────────────────

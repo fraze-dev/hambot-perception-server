@@ -202,7 +202,7 @@ class WorldStateNano:
     def __init__(
         self,
         camera:               RealSenseCamera,
-        marker_ids:           list[int],
+        marker_ids:           list,
         goal_position:        Optional[tuple] = None,
         aruco_conf_threshold: float           = ARUCO_CONF_THRESHOLD,
         hsv_conf_threshold:   float           = HSV_CONF_THRESHOLD,

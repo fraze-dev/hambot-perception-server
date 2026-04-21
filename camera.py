@@ -216,7 +216,7 @@ class RealSenseCamera:
 
     # ── Frame capture ─────────────────────────────────────────────────────────
 
-    def get_frame(self) -> dict | None:
+    def get_frame(self) -> dict:
         """
         Capture one aligned depth+color frame pair.
 
