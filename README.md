@@ -1,38 +1,41 @@
-# HamBot Perception Server
+# robot_tracking_server
 
-Overhead perception server for the HamBot system. Runs on a PC connected
-to a ceiling-mounted Intel RealSense D435 camera. Detects robots in the
-field using ArUco markers and streams world state JSON to all connected
+Overhead perception server for the HamBot system. Runs on a Jetson Nano
+connected to a ceiling-mounted Intel RealSense D435 camera. Detects robots
+in the field using ArUco markers and streams world state JSON to all connected
 robot clients over TCP.
 
 ---
 
 ## How the System Works
 
-HamBot operates as part of a two-component system:
+HamBot operates as a two-component system:
 
 ```
-┌─────────────────────────────────┐         ┌──────────────────────────┐
-│         Overhead PC             │   TCP   │         HamBot           │
-│                                 │ ──────► │                          │
-│  RealSense D435 (ceiling mount) │  JSON   │  world_state_receiver.py │
-│  Detects all robots in field    │  ~30Hz  │                          │
-│  Streams world state to clients │         │  Your behavior code      │
-└─────────────────────────────────┘         └──────────────────────────┘
+┌──────────────────────────────────┐         ┌──────────────────────────────────────┐
+│          Jetson Nano             │   TCP   │              HamBot                  │
+│                                  │ ──────► │                                      │
+│  RealSense D435 (ceiling mount)  │  JSON   │  world_state_receiver.py             │
+│  Detects all robots in field     │  ~30Hz  │    background thread caches latest   │
+│  Streams world state to clients  │         │                                      │
+│                                  │         │  receiver.get()  ← behavior code    │
+└──────────────────────────────────┘         └──────────────────────────────────────┘
 ```
 
-**This repo** — runs on the lab overhead PC. Detects robots via ArUco markers
-with an HSV color fallback, and broadcasts a world state JSON packet to every
-connected robot simultaneously.
+**This repo** — runs on the Jetson Nano. Detects robots via ArUco markers with an
+HSV color fallback, and broadcasts a world state JSON packet to every connected
+robot simultaneously.
 
-**HamBot Client** — runs on each robot's Raspberry Pi. See:
-[hambot-client](https://github.com/fraze-dev/hambot-client)
+**HamBot Client** — runs on each robot's Raspberry Pi. A background thread receives
+the continuous stream from the Jetson Nano and caches the latest packet. Behavior
+code calls `receiver.get()` on demand to pull the current world state. See:
+[robot_tracking_client](https://github.com/biorobaw/robot_tracking_client.git)
 
 ---
 
 ## Requirements
 
-- Windows 10/11 PC (Linux also supported)
+- Jetson Nano (Linux)
 - Python 3.11+
 - Intel RealSense D435 camera
 - Intel RealSense SDK 2.x — install before pip packages:
@@ -43,14 +46,13 @@ connected robot simultaneously.
 ## Installation
 
 ```bash
-git clone https://github.com/fraze-dev/hambot-perception-server.git
-cd hambot-perception-server
+git clone https://github.com/biorobaw/robot_tracking_server.git
+cd robot_tracking_server
 
 python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # Linux/Mac
+source venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements_server.txt
 ```
 
 > **Note:** Use `opencv-contrib-python`, not `opencv-python`. The contrib
@@ -98,15 +100,15 @@ and detecting without interruption.
 ## Repository Structure
 
 ```
-hambot-perception-server/
+robot_tracking_server/
 ├── world_state_server_nano.py   # TCP server — run this
 ├── world_state_nano.py          # Multi-robot world state estimator
 ├── aruco_detector.py            # ArUco marker detection
 ├── hsv_detector.py              # HSV color detection (robot fallback)
 ├── camera.py                    # RealSense camera wrapper
 ├── hsv_profiles.json            # Saved HSV tuning profiles
-├── requirements.txt
-└── README.md
+├── requirements_server.txt
+└── README_server.md
 ```
 
 ---
@@ -116,14 +118,17 @@ hambot-perception-server/
 Each robot is identified by a unique ArUco marker (DICT_4X4_50).
 The server tracks all configured marker IDs every frame.
 
-**Detection priority per robot (Option 3 fallback):**
+**Detection priority per robot:**
 1. ArUco detected → full position + fresh heading
-2. ArUco lost briefly (< 10 frames) → HSV green blob fills position, heading held
-3. ArUco lost too long → robot marked `lost`, no HSV identity guessing
+2. ArUco lost → nearest HSV green blob fills position, heading held from last ArUco fix
+3. No HSV blob found → robot marked `lost`, last known position held
 
-This prevents blob-swap errors when two robots are close together and both
-lose ArUco in the same frame. HSV is never used to assign robot identity —
-only ArUco can do that.
+HSV is never used to assign robot identity — only to fill position for a robot
+already identified by ArUco. This prevents blob-swap errors when two robots are
+close together and both lose ArUco in the same frame.
+
+> **Note:** A heading staleness warning is shown in the display HUD when a robot
+> has been on HSV fallback for more than 10 frames without a fresh ArUco heading.
 
 ---
 
@@ -143,17 +148,13 @@ Press `2` to tune the robot green profile, `s` to save.
 
 ---
 
-## Finding Your PC's IP Address
+## Finding the Jetson Nano's IP Address
 
-Robots need to know the overhead PC's IP to connect.
+Robots need to know the Jetson Nano's IP to connect.
 
 ```
-# Windows
-ipconfig
-# Look for IPv4 Address on your WiFi adapter
-
-# Linux
 ip addr
+# Look for the IP on your WiFi or Ethernet adapter
 ```
 
 ---
